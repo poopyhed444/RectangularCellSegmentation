@@ -1,0 +1,5 @@
+Manifest-Version: 1.0
+Class-Path: AnalyzeSkeleton_-3.4.2.jar ij-1.54f.jar joml-1.9.12.jar im
+ glib2-5.6.3.jar
+Main-Class: com.fiji.plugin.RectangularCellSegmentation
+

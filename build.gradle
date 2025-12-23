@@ -1,0 +1,72 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'com.fiji.plugin'
+version = '1.0-SNAPSHOT'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        url 'https://maven.scijava.org/content/groups/public'
+    }
+}
+
+dependencies {
+    // ImageJ dependency
+    implementation 'net.imagej:ij:1.54f'
+
+    // Fiji AnalyzeSkeleton for better cell detection
+    implementation 'sc.fiji:AnalyzeSkeleton_:3.4.2'
+}
+
+jar {
+    manifest {
+        attributes(
+            'Main-Class': 'com.fiji.plugin.RectangularCellSegmentation',
+            'Class-Path': configurations.runtimeClasspath.collect { it.getName() }.join(' ')
+        )
+    }
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+task fatJar(type: Jar) {
+    manifest {
+        attributes(
+            'Main-Class': 'com.fiji.plugin.RectangularCellSegmentation'
+        )
+    }
+    archiveClassifier.set('all')
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    with jar
+}
+
+task copyPlugin(type: Copy) {
+    from jar
+    into file(System.getProperty('user.home') + '/Fiji.app/plugins/')
+    rename { String fileName ->
+        fileName.replace('-' + version, '')
+    }
+}
+
+task installPlugin(dependsOn: [build, copyPlugin]) {
+    doLast {
+        println 'Plugin installed to Fiji plugins directory'
+        println 'Restart Fiji to load the plugin'
+    }
+}
+
+compileJava {
+    options.compilerArgs += ['-Xlint:deprecation']
+}
